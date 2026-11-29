@@ -79,8 +79,7 @@ class CsvRowTest {
     }
 
     @ParameterizedTest(name = "cell \"{0}\"")
-    @ValueSource(
-            strings = {"abc", "1.5", "12abc", "1,000", " 42", "42 ", "0x10", "2147483648", "-2147483649"})
+    @ValueSource(strings = {"abc", "1.5", "12abc", "1,000", " 42", "42 ", "0x10", "2147483648", "-2147483649"})
     void getInt_NonNumericCell_ThrowsNumberFormatException(String cell) {
         CsvRow row = rowWith("size", cell);
 
