@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class KanbanBoardColumnListTest {
 
     @Test
-    void containsPhaseReturnsTrueWhenPhaseExists() {
+    void phase_getPhase_ReturnsTrueWhenPhaseExists() {
         KanbanBoardColumn todo = mock(KanbanBoardColumn.class);
         KanbanBoardColumn doing = mock(KanbanBoardColumn.class);
 
@@ -30,7 +30,7 @@ class KanbanBoardColumnListTest {
     }
 
     @Test
-    void containsPhaseReturnsFalseWhenPhaseDoesNotExist() {
+    void phase_getPhase_ReturnsFalseWhenPhaseDoesNotExist() {
         KanbanBoardColumn todo = mock(KanbanBoardColumn.class);
 
         when(todo.getPhase()).thenReturn("Todo");
@@ -41,7 +41,7 @@ class KanbanBoardColumnListTest {
     }
 
     @Test
-    void getIndexOfPhaseReturnsCorrectIndex() {
+    void phase_getPhase_IndexOfPhaseReturnsCorrectIndex() {
         KanbanBoardColumn todo = mock(KanbanBoardColumn.class);
         KanbanBoardColumn doing = mock(KanbanBoardColumn.class);
         KanbanBoardColumn done = mock(KanbanBoardColumn.class);
@@ -59,7 +59,7 @@ class KanbanBoardColumnListTest {
     }
 
     @Test
-    void getIndexOfPhaseThrowsForUnknownPhase() {
+    void phase_getPhase_IndexOfPhaseThrowsForUnknownPhase() {
         KanbanBoardColumn todo = mock(KanbanBoardColumn.class);
 
         when(todo.getPhase()).thenReturn("Todo");
@@ -73,7 +73,7 @@ class KanbanBoardColumnListTest {
     }
 
     @Test
-    void filterRemovesItemsWhosePhaseIsNotOnBoard() {
+    void phase_getPhase_filterRemovesItemsWhosePhaseIsNotOnBoard() {
         KanbanBoardColumn todo = mock(KanbanBoardColumn.class);
         KanbanBoardColumn doing = mock(KanbanBoardColumn.class);
 
