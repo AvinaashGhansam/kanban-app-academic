@@ -1,8 +1,6 @@
 package com.metservice.kanban.model;
 
 import static java.util.Arrays.asList;
-import java.util.Collection;
-
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -10,9 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
+import java.util.Collection;
+import org.junit.jupiter.api.Test;
 
 class KanbanBoardRowTest {
 
@@ -27,7 +27,7 @@ class KanbanBoardRowTest {
     }
 
     @Test
-    void canAdd_ReturnsTrueForEmptyCell() {
+    void workItem_canAdd_ReturnsTrueForEmptyCell() {
         WorkItemType type = mock(WorkItemType.class);
 
         KanbanBoardColumnList columns = new KanbanBoardColumnList(createColumn("Todo", type));
@@ -41,7 +41,7 @@ class KanbanBoardRowTest {
     }
 
     @Test
-    void canAdd_ReturnsFalseForOccupiedCell() {
+    void workItem_canAdd_ReturnsFalseForOccupiedCell() {
         WorkItemType type = mock(WorkItemType.class);
 
         KanbanBoardColumnList columns = new KanbanBoardColumnList(createColumn("Todo", type));
@@ -60,7 +60,7 @@ class KanbanBoardRowTest {
     }
 
     @Test
-    void insertStores_WorkItemAndReferences() {
+    void workItem_insertStores_WorkItemAndReferences() {
         WorkItemType type = mock(WorkItemType.class);
 
         KanbanBoardColumnList columns = new KanbanBoardColumnList(createColumn("Todo", type));
@@ -86,7 +86,7 @@ class KanbanBoardRowTest {
     }
 
     @Test
-    void merge_CopiesCellsFromOtherRow() {
+    void workItem_merge_CopiesCellsFromOtherRow() {
         WorkItemType type = mock(WorkItemType.class);
 
         KanbanBoardColumnList columns = new KanbanBoardColumnList(createColumn("Todo", type));
@@ -105,7 +105,7 @@ class KanbanBoardRowTest {
     }
 
     @Test
-    void merge_ThrowsWhenRowsHaveDifferentColumnLists() {
+    void workItem_merge_ThrowsWhenRowsHaveDifferentColumnLists() {
         WorkItemType type = mock(WorkItemType.class);
 
         KanbanBoardColumnList columns1 = new KanbanBoardColumnList(createColumn("Todo", type));
@@ -121,7 +121,7 @@ class KanbanBoardRowTest {
     }
 
     @Test
-    void clone_CreatesIndependentRow() {
+    void workItem_clone_CreatesIndependentRow() {
         WorkItemType type = mock(WorkItemType.class);
 
         KanbanBoardColumnList columns = new KanbanBoardColumnList(createColumn("Todo", type));
@@ -141,7 +141,7 @@ class KanbanBoardRowTest {
     }
 
     @Test
-    void hasItemOfType_ReturnsTrueWhenTypeExists() {
+    void workItem_hasItemOfType_ReturnsTrueWhenTypeExists() {
         WorkItemType bugType = mock(WorkItemType.class);
 
         KanbanBoardColumnList columns = new KanbanBoardColumnList(createColumn("Todo", bugType));
@@ -157,7 +157,7 @@ class KanbanBoardRowTest {
     }
 
     @Test
-    void listOfCellsOfType_ReturnsMatchingCellsOnly() {
+    void workItem_listOfCellsOfType_ReturnsMatchingCellsOnly() {
         WorkItemType bugType = mock(WorkItemType.class);
         WorkItemType taskType = mock(WorkItemType.class);
 

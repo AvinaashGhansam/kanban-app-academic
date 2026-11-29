@@ -6,13 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
+
+import org.junit.jupiter.api.Test;
 
 class KanbanCellTest {
 
     @Test
-    void isEmptyCell_ReturnsTrueWhenNoWorkItemPresent() {
+    void workItem_isEmptyCell_ReturnsTrueWhenNoWorkItemPresent() {
         WorkItemType type = mock(WorkItemType.class);
 
         KanbanCell cell = new KanbanCell(type);
@@ -21,7 +22,7 @@ class KanbanCellTest {
     }
 
     @Test
-    void setWorkItem_MakesCellNonEmpty() {
+    void workItem_setWorkItem_MakesCellNonEmpty() {
         WorkItemType type = mock(WorkItemType.class);
         WorkItem workItem = mock(WorkItem.class);
 
@@ -34,7 +35,7 @@ class KanbanCellTest {
     }
 
     @Test
-    void setWorkItem_ThrowsWhenCellAlreadyOccupied() {
+    void workItem_setWorkItem_ThrowsWhenCellAlreadyOccupied() {
         WorkItemType type = mock(WorkItemType.class);
         WorkItem firstItem = mock(WorkItem.class);
         WorkItem secondItem = mock(WorkItem.class);
@@ -49,7 +50,7 @@ class KanbanCellTest {
     }
 
     @Test
-    void clone_CreatesIndependentCell() {
+    void workItem_clone_CreatesIndependentCell() {
         WorkItemType type = mock(WorkItemType.class);
         WorkItem workItem = mock(WorkItem.class);
 
