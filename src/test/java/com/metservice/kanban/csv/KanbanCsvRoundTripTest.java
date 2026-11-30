@@ -23,7 +23,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * Round-trip tests for KanbanCsvWriter and KanbanCsvReader.
  *
- * <p>The invariant under test is that read(write(items)) gives back items equal to the originals. Equality is
+ * The invariant under test is that read(write(items)) gives back items equal to the originals. Equality is
  * checked field by field: every field the writer saves must have the same value, and every phase must have the same
  * date or no date. The tests are selected as follows:
  *
