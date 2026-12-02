@@ -59,7 +59,8 @@ class KanbanPropertiesFileTest {
             boards.wall=Backlog,Analysis,Dev,Done
             """;
 
-    @TempDir Path tempDir;
+    @TempDir
+    Path tempDir;
 
     private final WorkItemType story = typeNamed("story", "Backlog", "Dev", "Done");
 
@@ -153,12 +154,14 @@ class KanbanPropertiesFileTest {
 
     @Test
     void getString_PropertyPresent_ReturnsValue() throws IOException {
-        assertThat(propertiesFrom(PROPERTIES).getString("workItemTypes.story.parent")).isEqualTo("feature");
+        assertThat(propertiesFrom(PROPERTIES).getString("workItemTypes.story.parent"))
+                .isEqualTo("feature");
     }
 
     @Test
     void getString_PropertyMissing_ReturnsNull() throws IOException {
-        assertThat(propertiesFrom(PROPERTIES).getString("workItemTypes.story.missing")).isNull();
+        assertThat(propertiesFrom(PROPERTIES).getString("workItemTypes.story.missing"))
+                .isNull();
     }
 
     @Test
@@ -212,18 +215,21 @@ class KanbanPropertiesFileTest {
 
     @Test
     void isChildWorkItemType_ChildOfName_ReturnsTrue() throws IOException {
-        assertThat(propertiesFrom(PROPERTIES).isChildWorkItemType("feature", "story")).isTrue();
+        assertThat(propertiesFrom(PROPERTIES).isChildWorkItemType("feature", "story"))
+                .isTrue();
     }
 
     @Test
     void isChildWorkItemType_DifferentParent_ReturnsFalse() throws IOException {
-        assertThat(propertiesFrom(PROPERTIES).isChildWorkItemType("epic", "story")).isFalse();
+        assertThat(propertiesFrom(PROPERTIES).isChildWorkItemType("epic", "story"))
+                .isFalse();
     }
 
     @Disabled("documents bug KP-02")
     @Test
     void isChildWorkItemType_TypeWithoutParent_ReturnsFalse() throws IOException {
-        assertThat(propertiesFrom(PROPERTIES).isChildWorkItemType("story", "feature")).isFalse();
+        assertThat(propertiesFrom(PROPERTIES).isChildWorkItemType("story", "feature"))
+                .isFalse();
     }
 
     @Test
@@ -246,7 +252,8 @@ class KanbanPropertiesFileTest {
 
     @Test
     void getWorkItemTypeCardColour_ValidValue_ReturnsColour() throws IOException {
-        assertThat(propertiesFrom(PROPERTIES).getWorkItemTypeCardColour("story").toString()).isEqualTo("#FF0000");
+        assertThat(propertiesFrom(PROPERTIES).getWorkItemTypeCardColour("story").toString())
+                .isEqualTo("#FF0000");
     }
 
     @Test
@@ -273,7 +280,9 @@ class KanbanPropertiesFileTest {
 
     @Test
     void getWorkItemTypeBackgroundColour_ValidValue_ReturnsColour() throws IOException {
-        assertThat(propertiesFrom(PROPERTIES).getWorkItemTypeBackgroundColour("story").toString())
+        assertThat(propertiesFrom(PROPERTIES)
+                        .getWorkItemTypeBackgroundColour("story")
+                        .toString())
                 .isEqualTo("#00FF00");
     }
 
