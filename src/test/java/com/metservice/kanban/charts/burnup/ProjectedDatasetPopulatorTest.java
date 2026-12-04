@@ -1,14 +1,14 @@
 package com.metservice.kanban.charts.burnup;
 
 import static java.util.Arrays.asList;
-
-import org.joda.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
+import org.joda.time.LocalDate;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 class ProjectedDatasetPopulatorTest {
 
