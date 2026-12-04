@@ -1,15 +1,17 @@
 package com.metservice.kanban.charts.burnup;
 
 import static java.util.Arrays.asList;
+import java.util.List;
+
+import org.joda.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import com.metservice.kanban.model.WorkItem;
 import com.metservice.kanban.model.WorkItemType;
-import java.util.List;
-import org.joda.time.LocalDate;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 class BurnUpDataModelTest {
 
@@ -146,5 +148,35 @@ class BurnUpDataModelTest {
                 () -> assertEquals(3, model.getInProgressSizeOnDate(jan03)),
                 () -> assertEquals(5, model.getCompletedSizeOnDate(jan03)),
                 () -> assertEquals(10, model.getTotalSizeOnDate(jan03)));
+    }
+
+    // Test for known bug 6: excluded items incorrectly influence start date
+    @Test
+    @Disabled("Known Bug 6: excluded items incorrectly influence start date")
+    void getWorkingDays_ExcludedItemsShouldNotDetermineStartDate_KnownBug6() {
+
+        WorkItemType type = new WorkItemType("Backlog", "Done");
+
+        WorkItem included = new WorkItem(1, type);
+
+        included.setDate("Backlog", new LocalDate(2023, 2, 1));
+
+        WorkItem excluded = new WorkItem(2, type);
+
+        excluded.setExcluded(true);
+
+        excluded.setDate("Backlog", new LocalDate(2023, 1, 1));
+
+        BurnUpDataModel model = new BurnUpDataModel(type, asList(included, excluded), new LocalDate(2023, 2, 10));
+
+        List<LocalDate> days = model.getWorkingDays();
+
+        /*
+         * Expected: chart starts from the first non-excluded item (2023-02-01)
+         *
+         * Actual current behavior: chart starts at 2023-01-01 because startDate is calculated from the unfiltered workItems list.
+         */
+
+        assertEquals(new LocalDate(2023, 2, 1), days.get(0));
     }
 }
