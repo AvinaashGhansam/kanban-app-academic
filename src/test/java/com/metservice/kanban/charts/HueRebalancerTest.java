@@ -3,6 +3,7 @@ package com.metservice.kanban.charts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -10,7 +11,7 @@ import org.junit.jupiter.api.Test;
  * Test names follow Roy Osherove's convention:
  * UnitOfWork_StateUnderTest_ExpectedBehavior.
  */
-class HueRebalancerIdmTest {
+class HueRebalancerTest {
 
     private static final double TOLERANCE = 0.0001;
 
@@ -99,5 +100,18 @@ class HueRebalancerIdmTest {
         double result = balancer.balance(0.25);
 
         assertThat(result).isCloseTo(0.15, within(TOLERANCE));
+    }
+
+    // IDM-09: Known Bug #7
+    @Test
+    @Disabled("Known Bug #7: negative hues do not wrap into [0,1) before scaling")
+    void balance_NegativeHue_WrapsIntoRangeBeforeScaling() {
+
+        HueRebalancer balancer = new HueRebalancer(TWO_SEGMENTS);
+
+        double negativeHueResult = balancer.balance(-0.25);
+        double equivalentPositiveHueResult = balancer.balance(0.75);
+
+        assertThat(negativeHueResult).isCloseTo(equivalentPositiveHueResult, within(TOLERANCE));
     }
 }
