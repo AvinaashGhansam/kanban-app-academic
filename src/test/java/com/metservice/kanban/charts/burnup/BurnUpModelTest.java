@@ -149,7 +149,6 @@ class BurnUpDataModelTest {
                 () -> assertEquals(10, model.getTotalSizeOnDate(jan03)));
     }
 
-    // Test for known bug 6: excluded items incorrectly influence start date
     @Test
     @Disabled("Known Bug 6: excluded items incorrectly influence start date")
     void getWorkingDays_ExcludedItemsShouldNotDetermineStartDate_KnownBug6() {
