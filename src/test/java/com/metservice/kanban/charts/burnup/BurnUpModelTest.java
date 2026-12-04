@@ -1,17 +1,16 @@
 package com.metservice.kanban.charts.burnup;
 
 import static java.util.Arrays.asList;
-import java.util.List;
-
-import org.joda.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
 
 import com.metservice.kanban.model.WorkItem;
 import com.metservice.kanban.model.WorkItemType;
+import java.util.List;
+import org.joda.time.LocalDate;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 class BurnUpDataModelTest {
 
