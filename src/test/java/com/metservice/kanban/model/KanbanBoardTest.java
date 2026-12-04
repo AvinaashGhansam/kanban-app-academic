@@ -9,6 +9,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.Map;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 class KanbanBoardTest {
@@ -167,5 +168,35 @@ class KanbanBoardTest {
         KanbanBoard board = new KanbanBoard(columns);
 
         assertTrue(board.getItemsInColumn().isEmpty());
+    }
+
+    @Test
+    @Disabled("Known Bug 8: itemsInColumn cache is not invalidated after insert")
+    void getItemsInColumn_AfterInsert_RecalculatesCounts() {
+
+        WorkItemType type = mock(WorkItemType.class);
+
+        KanbanBoardColumnList columns = new KanbanBoardColumnList(column("Todo", type));
+
+        KanbanBoard board = new KanbanBoard(columns);
+
+        // Prime the cache while the board is empty.
+        Map<String, Integer> initialCounts = board.getItemsInColumn();
+
+        assertTrue(initialCounts.isEmpty());
+
+        WorkItem item = mock(WorkItem.class);
+
+        when(item.getCurrentPhase()).thenReturn("Todo");
+
+        board.insert(item, null, null, null);
+
+        /*
+         * Expected behaviour: count should now be 1.
+         *
+         * Actual behaviour: cached empty map is returned.
+         */
+
+        assertEquals(1, board.getItemsInColumn().get("Todo"));
     }
 }

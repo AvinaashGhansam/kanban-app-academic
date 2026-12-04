@@ -7,6 +7,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import org.joda.time.LocalDate;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 class ProjectedDatasetPopulatorTest {
@@ -58,5 +59,32 @@ class ProjectedDatasetPopulatorTest {
         LocalDate projectedEndDate = populator.getProjectedEndDate();
 
         assertEquals(new LocalDate(2023, 1, 17), projectedEndDate);
+    }
+
+    @Test
+    @Disabled("Known Bug 4: 0.0 / 0 produces NaN which bypasses the <= 0 guard")
+    void getProjectedEndDate_WhenOnlyOneWorkingDayAndNoProgress_ReturnsNull() {
+
+        BurnUpDataModel model = mock(BurnUpDataModel.class);
+
+        LocalDate currentDate = new LocalDate(2023, 1, 10);
+
+        when(model.getCurrentDate()).thenReturn(currentDate);
+
+        when(model.getTotalSizeOnDate(currentDate)).thenReturn(100);
+
+        when(model.getCompletedSizeOnDate(currentDate)).thenReturn(0);
+
+        /*
+         * One working day => elapsedDays = 0.
+         *
+         * workingDays.size() - 1 = 0 -> 0.0 / 0 => NaN
+         */
+
+        when(model.getWorkingDays()).thenReturn(asList(currentDate));
+
+        ProjectedDatasetPopulator populator = new ProjectedDatasetPopulator(model);
+
+        assertNull(populator.getProjectedEndDate());
     }
 }
