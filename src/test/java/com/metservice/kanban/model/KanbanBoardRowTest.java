@@ -255,7 +255,7 @@ class KanbanBoardRowTest {
     }
 
     @Test
-    void toString_ReturnsBoardRepresentation() {
+    void row_toString_ReturnsBoardRepresentation() {
         WorkItemType bugType = mock(WorkItemType.class);
         WorkItemType taskType = mock(WorkItemType.class);
 
@@ -280,7 +280,7 @@ class KanbanBoardRowTest {
     }
 
     @Test
-    void toString_ReturnsEmptyCellsForEmptyRow() {
+    void row_toString_ReturnsEmptyCellsForEmptyRow() {
         WorkItemType type1 = mock(WorkItemType.class);
         WorkItemType type2 = mock(WorkItemType.class);
 
