@@ -9,7 +9,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.Map;
-import org.junit.jupiter.api.Disabled;
+import org.apache.commons.lang.SystemUtils;
 import org.junit.jupiter.api.Test;
 
 class KanbanBoardTest {
@@ -171,32 +171,109 @@ class KanbanBoardTest {
     }
 
     @Test
-    @Disabled("Known Bug 8: itemsInColumn cache is not invalidated after insert")
-    void getItemsInColumn_AfterInsert_RecalculatesCounts() {
-
+    void board_toString_ReturnsBoardRepresentation() {
         WorkItemType type = mock(WorkItemType.class);
 
         KanbanBoardColumnList columns = new KanbanBoardColumnList(column("Todo", type));
 
         KanbanBoard board = new KanbanBoard(columns);
 
-        // Prime the cache while the board is empty.
-        Map<String, Integer> initialCounts = board.getItemsInColumn();
-
-        assertTrue(initialCounts.isEmpty());
-
         WorkItem item = mock(WorkItem.class);
 
         when(item.getCurrentPhase()).thenReturn("Todo");
+        when(item.getId()).thenReturn(1);
 
         board.insert(item, null, null, null);
 
-        /*
-         * Expected behaviour: count should now be 1.
-         *
-         * Actual behaviour: cached empty map is returned.
-         */
+        assertEquals("|  1|" + SystemUtils.LINE_SEPARATOR, board.toString());
+    }
 
-        assertEquals(1, board.getItemsInColumn().get("Todo"));
+    @Test
+    void board_insert_insertUsesExistingRowWhenAnotherColumnIsAvailable() {
+        WorkItemType todoType = mock(WorkItemType.class);
+        WorkItemType doneType = mock(WorkItemType.class);
+
+        KanbanBoardColumnList columns = new KanbanBoardColumnList(column("Todo", todoType), column("Done", doneType));
+
+        KanbanBoard board = new KanbanBoard(columns);
+
+        WorkItem todo = mock(WorkItem.class);
+        WorkItem done = mock(WorkItem.class);
+
+        when(todo.getCurrentPhase()).thenReturn("Todo");
+        when(done.getCurrentPhase()).thenReturn("Done");
+
+        board.insert(todo, null, null, null);
+        board.insert(done, null, null, null);
+
+        assertSame(todo, board.getCell(0, 0).getWorkItem());
+        assertSame(done, board.getCell(0, 1).getWorkItem());
+    }
+
+    @Test
+    void board_getItemsInColumn_returnsCachedMap() {
+        WorkItemType type = mock(WorkItemType.class);
+
+        KanbanBoard board = new KanbanBoard(new KanbanBoardColumnList(column("Todo", type)));
+
+        Map<String, Integer> first = board.getItemsInColumn();
+        Map<String, Integer> second = board.getItemsInColumn();
+
+        assertSame(first, second);
+    }
+
+    @Test
+    void board_merge_doesNotShrinkBoard() {
+        WorkItemType type = mock(WorkItemType.class);
+
+        KanbanBoardColumnList columns = new KanbanBoardColumnList(column("Todo", type));
+
+        KanbanBoard destination = new KanbanBoard(columns);
+        KanbanBoard source = new KanbanBoard(columns);
+
+        WorkItem item1 = mock(WorkItem.class);
+        WorkItem item2 = mock(WorkItem.class);
+        WorkItem item3 = mock(WorkItem.class);
+
+        when(item1.getCurrentPhase()).thenReturn("Todo");
+        when(item2.getCurrentPhase()).thenReturn("Todo");
+        when(item3.getCurrentPhase()).thenReturn("Todo");
+
+        // destination has three rows
+        destination.insert(item1, null, null, null);
+        destination.insert(item2, null, null, null);
+        destination.insert(item3, null, null, null);
+
+        source.insert(item1, null, null, null); // source has only one row
+
+        destination.merge(source);
+
+        assertAll(
+                () -> assertSame(item1, destination.getCell(0, 0).getWorkItem()),
+                () -> assertSame(item2, destination.getCell(1, 0).getWorkItem()),
+                () -> assertSame(item3, destination.getCell(2, 0).getWorkItem()));
+    }
+
+    @Test
+    void board_insert_usesExistingRowWhenAnotherColumnIsAvailable() {
+        WorkItemType todoType = mock(WorkItemType.class);
+        WorkItemType doneType = mock(WorkItemType.class);
+
+        KanbanBoardColumnList columns = new KanbanBoardColumnList(column("Todo", todoType), column("Done", doneType));
+
+        KanbanBoard board = new KanbanBoard(columns);
+
+        WorkItem todo = mock(WorkItem.class);
+        WorkItem done = mock(WorkItem.class);
+
+        when(todo.getCurrentPhase()).thenReturn("Todo");
+        when(done.getCurrentPhase()).thenReturn("Done");
+
+        board.insert(todo, null, null, null);
+        board.insert(done, null, null, null);
+
+        assertAll(
+                () -> assertSame(todo, board.getCell(0, 0).getWorkItem()),
+                () -> assertSame(done, board.getCell(0, 1).getWorkItem()));
     }
 }

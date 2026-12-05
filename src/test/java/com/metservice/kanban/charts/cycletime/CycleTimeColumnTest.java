@@ -67,4 +67,48 @@ class CycleTimeColumnTest {
 
         assertNull(CycleTimeColumn.dateWhenPhaseWasCompleted(item, "Done"));
     }
+
+    @Test
+    void column_buildCycleTimeColumnFromWorkItem_CalculatesFragmentWeights() {
+
+        WorkItemType type = new WorkItemType("Backlog", "Analysis", "Development", "Done");
+
+        WorkItem item = new WorkItem(1, type);
+
+        item.setDate("Backlog", new LocalDate(2023, 1, 2));
+        item.setDate("Analysis", new LocalDate(2023, 1, 3));
+        item.setDate("Development", new LocalDate(2023, 1, 5));
+        item.setDate("Done", new LocalDate(2023, 1, 10));
+
+        CycleTimeColumn column = CycleTimeColumn.buildCycleTimeColumnFromWorkItem(item);
+
+        assertEquals(2, column.getFragmentWeight(0));
+        assertEquals(3, column.getFragmentWeight(1));
+    }
+
+    @Test
+    void column_buildCycleTimeColumnFromWorkItem_WithNoCompletedPhases_ReturnsNoFragments() {
+
+        WorkItemType type = new WorkItemType("Backlog", "Analysis", "Done");
+
+        WorkItem item = new WorkItem(1, type);
+
+        item.setDate("Backlog", new LocalDate(2023, 1, 2));
+
+        CycleTimeColumn column = CycleTimeColumn.buildCycleTimeColumnFromWorkItem(item);
+
+        assertEquals(0, column.numberOfFragments());
+    }
+
+    @Test
+    void fragment_addFragment_AddsFragmentData() {
+
+        CycleTimeColumn column = new CycleTimeColumn("Test");
+
+        column.addFragment("Analysis", 5);
+
+        assertEquals(1, column.numberOfFragments());
+        assertEquals("Analysis", column.getFragmentName(0));
+        assertEquals(5, column.getFragmentWeight(0));
+    }
 }

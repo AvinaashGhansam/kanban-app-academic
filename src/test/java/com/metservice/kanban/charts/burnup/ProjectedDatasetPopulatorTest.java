@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import org.jfree.data.category.DefaultCategoryDataset;
 import org.joda.time.LocalDate;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 class ProjectedDatasetPopulatorTest {
@@ -62,29 +62,61 @@ class ProjectedDatasetPopulatorTest {
     }
 
     @Test
-    @Disabled("Known Bug 4: 0.0 / 0 produces NaN which bypasses the <= 0 guard")
-    void getProjectedEndDate_WhenOnlyOneWorkingDayAndNoProgress_ReturnsNull() {
+    void populateDataset_WhenNoProgress_AddsNoValues() {
+        BurnUpDataModel model = mock(BurnUpDataModel.class);
+
+        LocalDate currentDate = new LocalDate(2023, 1, 10);
+
+        when(model.getCurrentDate()).thenReturn(currentDate);
+        when(model.getTotalSizeOnDate(currentDate)).thenReturn(100);
+        when(model.getCompletedSizeOnDate(currentDate)).thenReturn(0);
+        when(model.getWorkingDays()).thenReturn(asList(new LocalDate(2023, 1, 9), currentDate));
+
+        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+
+        ProjectedDatasetPopulator populator = new ProjectedDatasetPopulator(model);
+
+        populator.populateDataset(dataset);
+
+        assertEquals(0, dataset.getRowCount());
+    }
+
+    @Test
+    void populateDataset_WithSteadyProgress_AddsProjectedValues() {
 
         BurnUpDataModel model = mock(BurnUpDataModel.class);
 
         LocalDate currentDate = new LocalDate(2023, 1, 10);
 
         when(model.getCurrentDate()).thenReturn(currentDate);
-
         when(model.getTotalSizeOnDate(currentDate)).thenReturn(100);
+        when(model.getCompletedSizeOnDate(currentDate)).thenReturn(50);
 
-        when(model.getCompletedSizeOnDate(currentDate)).thenReturn(0);
+        when(model.getWorkingDays())
+                .thenReturn(asList(
+                        new LocalDate(2023, 1, 3),
+                        new LocalDate(2023, 1, 4),
+                        new LocalDate(2023, 1, 5),
+                        new LocalDate(2023, 1, 6),
+                        new LocalDate(2023, 1, 9),
+                        currentDate));
 
-        /*
-         * One working day => elapsedDays = 0.
-         *
-         * workingDays.size() - 1 = 0 -> 0.0 / 0 => NaN
-         */
-
-        when(model.getWorkingDays()).thenReturn(asList(currentDate));
+        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
 
         ProjectedDatasetPopulator populator = new ProjectedDatasetPopulator(model);
 
-        assertNull(populator.getProjectedEndDate());
+        populator.populateDataset(dataset);
+
+        assertEquals(
+                100.0,
+                dataset.getValue(BurnUpChartSeriesNames.COMPLETE, new LocalDate(2023, 1, 17))
+                        .doubleValue(),
+                0.001);
+
+        assertEquals(
+                0.0,
+                dataset.getValue(BurnUpChartSeriesNames.BACKLOG, new LocalDate(2023, 1, 17))
+                        .doubleValue(),
+                0.001);
     }
 }

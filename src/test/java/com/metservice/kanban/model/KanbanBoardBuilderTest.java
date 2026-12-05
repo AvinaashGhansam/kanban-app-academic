@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.Comparator;
 import org.junit.jupiter.api.Test;
 
 class KanbanBoardBuilderTest {
@@ -190,5 +191,38 @@ class KanbanBoardBuilderTest {
 
         assertTrue(boardString.contains("1"));
         assertTrue(boardString.contains("101"));
+    }
+
+    @Test
+    void workItem_build_UsesComparatorToOrderItems() {
+        WorkItemType type = new WorkItemType("Todo", "Done");
+        type.setName("Feature");
+
+        TreeNode<WorkItemType> root = TreeNode.create(WorkItemType.class, type);
+
+        WorkItemTypeCollection types = new WorkItemTypeCollection(root);
+
+        WorkItem item1 = new WorkItem(1, type);
+        item1.setDate("Todo", org.joda.time.LocalDate.now());
+
+        WorkItem item2 = new WorkItem(2, type);
+        item2.setDate("Todo", org.joda.time.LocalDate.now());
+
+        WorkItemTree tree = mock(WorkItemTree.class);
+
+        when(tree.getChildrenWithType(WorkItem.ROOT_WORK_ITEM_ID, type, null)).thenReturn(asList(item1, item2));
+
+        KanbanBoardColumn column = mock(KanbanBoardColumn.class);
+
+        when(column.getPhase()).thenReturn("Todo");
+        when(column.getWorkItemType()).thenReturn(type);
+
+        Comparator<WorkItem> comparator = (a, b) -> Integer.compare(b.getId(), a.getId());
+
+        KanbanBoardBuilder builder = new KanbanBoardBuilder(new KanbanBoardColumnList(column), types, tree);
+
+        KanbanBoard board = builder.build(null, comparator);
+
+        assertEquals(item2, board.getCell(0, 0).getWorkItem());
     }
 }

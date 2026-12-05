@@ -3,12 +3,14 @@ package com.metservice.kanban.model;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -100,7 +102,7 @@ class KanbanBoardColumnListTest {
     }
 
     @Test
-    void filterSortsUsingComparatorWhenProvided() {
+    void phase_getCurrentPhase_filterSortsUsingComparatorWhenProvided() {
         KanbanBoardColumn todo = mock(KanbanBoardColumn.class);
 
         when(todo.getPhase()).thenReturn("Todo");
@@ -121,5 +123,64 @@ class KanbanBoardColumnListTest {
                 () -> assertEquals(2, result.size()),
                 () -> assertSame(secondItem, result.get(0)),
                 () -> assertSame(firstItem, result.get(1)));
+    }
+
+    @Test
+    void column_copyInputList_constructorCopiesInputList() {
+        KanbanBoardColumn column = mock(KanbanBoardColumn.class);
+
+        List<KanbanBoardColumn> source = new ArrayList<>();
+        source.add(column);
+
+        KanbanBoardColumnList list = new KanbanBoardColumnList(source);
+
+        source.clear();
+
+        assertEquals(1, list.size());
+    }
+
+    @Test
+    void list_getCurrentPhase_filterWithoutComparatorPreservesInputOrder() {
+        KanbanBoardColumn todo = mock(KanbanBoardColumn.class);
+        when(todo.getPhase()).thenReturn("Todo");
+
+        WorkItem first = mock(WorkItem.class, "first");
+        WorkItem second = mock(WorkItem.class, "second");
+
+        when(first.getCurrentPhase()).thenReturn("Todo");
+        when(second.getCurrentPhase()).thenReturn("Todo");
+
+        KanbanBoardColumnList board = new KanbanBoardColumnList(todo);
+
+        List<WorkItem> result = board.filter(List.of(first, second));
+
+        assertEquals(List.of(first, second), result);
+    }
+
+    @Test
+    void list_filter_filterReturnsNewListInstance() {
+        KanbanBoardColumn todo = mock(KanbanBoardColumn.class);
+        when(todo.getPhase()).thenReturn("Todo");
+
+        WorkItem item = mock(WorkItem.class);
+        when(item.getCurrentPhase()).thenReturn("Todo");
+
+        List<WorkItem> input = List.of(item);
+
+        KanbanBoardColumnList board = new KanbanBoardColumnList(todo);
+
+        List<WorkItem> result = board.filter(input);
+
+        assertNotSame(input, result);
+    }
+
+    @Test
+    void list_listSize_listConstructorPopulatesContents() {
+        KanbanBoardColumn todo = mock(KanbanBoardColumn.class);
+
+        KanbanBoardColumnList list = new KanbanBoardColumnList(List.of(todo));
+
+        assertEquals(1, list.size());
+        assertSame(todo, list.get(0));
     }
 }

@@ -103,4 +103,33 @@ class CumulativeFlowChartMatrixTest {
         assertEquals(2, data.length);
         assertTrue(data[0].length > 0);
     }
+
+    @Test
+    void matrix_getQuantityOfItemsOnDateAndPhase_ReturnsZeroWhenNoDataExists() {
+
+        CumulativeFlowChartMatrix matrix = new CumulativeFlowChartMatrix(
+                asList("Backlog", "Done"), new LocalDate(2023, 1, 1), new LocalDate(2023, 1, 10));
+
+        assertEquals(0, matrix.getQuantityOfItemsOnDateAndPhase(new LocalDate(2023, 1, 5), "Backlog"));
+    }
+
+    @Test
+    void matrix_registerWorkItem_MultipleItemsInSamePhaseAreCounted() {
+
+        WorkItemType type = new WorkItemType("Backlog", "Done");
+
+        WorkItem first = new WorkItem(1, type);
+        first.setDate("Backlog", new LocalDate(2023, 1, 2));
+
+        WorkItem second = new WorkItem(2, type);
+        second.setDate("Backlog", new LocalDate(2023, 1, 2));
+
+        CumulativeFlowChartMatrix matrix = new CumulativeFlowChartMatrix(
+                asList("Backlog", "Done"), new LocalDate(2023, 1, 1), new LocalDate(2023, 1, 10));
+
+        matrix.registerWorkItem(first);
+        matrix.registerWorkItem(second);
+
+        assertEquals(2, matrix.getQuantityOfItemsOnDateAndPhase(new LocalDate(2023, 1, 3), "Backlog"));
+    }
 }

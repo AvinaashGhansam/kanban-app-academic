@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
 
@@ -62,5 +63,73 @@ class KanbanCellTest {
         assertNotSame(original, clone);
         assertSame(original.getWorkItem(), clone.getWorkItem());
         assertSame(original.getWorkItemType(), clone.getWorkItemType());
+    }
+
+    @Test
+    void cell_toString_ReturnsEmptyCellWhenNoWorkItemPresent() {
+        KanbanCell cell = new KanbanCell(mock(WorkItemType.class));
+
+        assertEquals("empty cell", cell.toString());
+    }
+
+    @Test
+    void cell_toString_ReturnsWorkItemStringWhenOccupied() {
+        WorkItemType type = mock(WorkItemType.class);
+        WorkItem workItem = mock(WorkItem.class);
+
+        when(workItem.toString()).thenReturn("WI-123");
+
+        KanbanCell cell = new KanbanCell(type);
+        cell.setWorkItem(workItem);
+
+        assertEquals("WI-123", cell.toString());
+    }
+
+    @Test
+    void cell_toFixedWidthString_ReturnsSingleSpaceWhenEmpty() {
+        KanbanCell cell = new KanbanCell(mock(WorkItemType.class));
+
+        assertEquals("   ", cell.toFixedWidthString()); // copied empty cell string from KanbanCell.java
+    }
+
+    @Test
+    void cell_toFixedWidthString_FormatsWorkItemId() {
+        WorkItemType type = mock(WorkItemType.class);
+        WorkItem workItem = mock(WorkItem.class);
+
+        when(workItem.getId()).thenReturn(7);
+
+        KanbanCell cell = new KanbanCell(type);
+        cell.setWorkItem(workItem);
+
+        assertEquals("  7", cell.toFixedWidthString());
+    }
+
+    @Test
+    void cell_workItemsAboveBelowAndTop_AreStoredCorrectly() {
+        WorkItemType type = mock(WorkItemType.class);
+
+        WorkItem above = mock(WorkItem.class);
+        WorkItem below = mock(WorkItem.class);
+        WorkItem top = mock(WorkItem.class);
+
+        KanbanCell cell = new KanbanCell(type);
+
+        cell.setWorkItemAbove(above);
+        cell.setWorkItemBelow(below);
+        cell.setWorkItemTop(top);
+
+        assertSame(above, cell.getWorkItemAbove());
+        assertSame(below, cell.getWorkItemBelow());
+        assertSame(top, cell.getWorkItemTop());
+    }
+
+    @Test
+    void cell_getWorkItemType_ReturnsTypePassedToConstructor() {
+        WorkItemType type = mock(WorkItemType.class);
+
+        KanbanCell cell = new KanbanCell(type);
+
+        assertSame(type, cell.getWorkItemType());
     }
 }

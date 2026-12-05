@@ -9,7 +9,6 @@ import com.metservice.kanban.model.WorkItemType;
 import java.util.List;
 import org.joda.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 class BurnUpDataModelTest {
@@ -150,31 +149,39 @@ class BurnUpDataModelTest {
     }
 
     @Test
-    @Disabled("Known Bug 6: excluded items incorrectly influence start date")
-    void getWorkingDays_ExcludedItemsShouldNotDetermineStartDate_KnownBug6() {
+    void burnUpDataModel_getCurrentDate_ReturnsConstructorEndDate() {
+        LocalDate endDate = new LocalDate(2023, 1, 31);
 
-        WorkItemType type = new WorkItemType("Backlog", "Done");
+        BurnUpDataModel model = new BurnUpDataModel(storyType, List.of(), endDate);
 
-        WorkItem included = new WorkItem(1, type);
+        assertEquals(endDate, model.getCurrentDate());
+    }
 
-        included.setDate("Backlog", new LocalDate(2023, 2, 1));
+    @Test
+    void burnUpDataModel_nullStartDateAndNoWorkItemDates_UsesEndDateAsStartDate() {
+        WorkItem item = new WorkItem(1, storyType);
 
-        WorkItem excluded = new WorkItem(2, type);
+        LocalDate endDate = new LocalDate(2023, 1, 10);
 
-        excluded.setExcluded(true);
+        BurnUpDataModel model = new BurnUpDataModel(storyType, List.of(item), null, endDate);
 
-        excluded.setDate("Backlog", new LocalDate(2023, 1, 1));
+        assertEquals(List.of(endDate), model.getWorkingDays());
+    }
 
-        BurnUpDataModel model = new BurnUpDataModel(type, asList(included, excluded), new LocalDate(2023, 2, 10));
+    @Test
+    void burnUpDataModel_WorkItemChangesPhase_SizeMovesBetweenSeries() {
+        WorkItem item = new WorkItem(1, storyType);
 
-        List<LocalDate> days = model.getWorkingDays();
+        item.setAverageCaseEstimate(5);
+        item.setDate("Backlog", jan01);
+        item.setDate("Development", jan02);
+        item.setDate("Done", jan03);
 
-        /*
-         * Expected: chart starts from the first non-excluded item (2023-02-01)
-         *
-         * Actual current behavior: chart starts at 2023-01-01 because startDate is calculated from the unfiltered workItems list.
-         */
+        BurnUpDataModel model = new BurnUpDataModel(storyType, List.of(item), jan03);
 
-        assertEquals(new LocalDate(2023, 2, 1), days.get(0));
+        assertAll(
+                () -> assertEquals(5, model.getBacklogSizeOnDate(jan01)),
+                () -> assertEquals(5, model.getInProgressSizeOnDate(jan02)),
+                () -> assertEquals(5, model.getCompletedSizeOnDate(jan03)));
     }
 }

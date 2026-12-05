@@ -68,4 +68,43 @@ class ChartUtilsTest {
 
         assertEquals(new LocalDate(2023, 1, 10), next);
     }
+
+    @Test
+    void workItems_getWorkingDaysForWorkItems_UsesEarliestWorkItemDateWhenStartDateIsNull() {
+        WorkItemType type = new WorkItemType("Todo");
+
+        WorkItem item = new WorkItem(1, type);
+        item.setDateAsString("Todo", "2023-01-05");
+
+        LocalDate endDate = new LocalDate(2023, 1, 6);
+
+        List<LocalDate> result = ChartUtils.getWorkingDaysForWorkItems(asList(item), null, endDate);
+
+        assertEquals(asList(new LocalDate(2023, 1, 5), new LocalDate(2023, 1, 6)), result);
+    }
+
+    @Test
+    void workItems_getWorkingDaysForWorkItems_UsesEndDateWhenNoWorkItemDatesExist() {
+        WorkItemType type = new WorkItemType("Todo");
+
+        WorkItem item = new WorkItem(1, type);
+
+        LocalDate endDate = new LocalDate(2023, 1, 10);
+
+        List<LocalDate> result = ChartUtils.getWorkingDaysForWorkItems(asList(item), null, endDate);
+
+        assertEquals(asList(endDate), result);
+    }
+
+    @Test
+    void firstDate_getFirstDate_UsesDatesFromAllPhases() {
+        WorkItemType type = new WorkItemType("Todo", "Doing", "Done");
+
+        WorkItem item = new WorkItem(1, type);
+
+        item.setDateAsString("Doing", "2023-01-03");
+        item.setDateAsString("Done", "2023-01-01");
+
+        assertEquals(new LocalDate(2023, 1, 1), ChartUtils.getFirstDate(asList(item)));
+    }
 }

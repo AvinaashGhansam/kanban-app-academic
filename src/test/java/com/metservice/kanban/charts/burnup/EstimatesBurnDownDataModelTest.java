@@ -140,4 +140,64 @@ class EstimatesBurnDownDataModelTest {
 
         assertEquals(2000, model.getProjectedBudgetConsumed());
     }
+
+    @Test
+    void workItems_excludedItems_AreIgnoredInAllFeaturePointCalculations() {
+
+        WorkItem included = completedWorkItem(1, 10, new LocalDate(2023, 1, 10));
+
+        WorkItem excluded = completedWorkItem(2, 100, new LocalDate(2023, 1, 10));
+
+        excluded.setExcluded(true);
+
+        EstimatesProject project = new EstimatesProject();
+
+        EstimatesBurnDownDataModel model = new EstimatesBurnDownDataModel(asList(included, excluded), project);
+
+        assertEquals(10, model.getAllFeaturePoints());
+    }
+
+    @Test
+    void featurePoints_getAllFeaturePoints_ReturnsSumOfEstimates() {
+
+        WorkItem item1 = unfinishedWorkItem(1, 10);
+        WorkItem item2 = unfinishedWorkItem(2, 20);
+
+        EstimatesProject project = new EstimatesProject();
+
+        EstimatesBurnDownDataModel model = new EstimatesBurnDownDataModel(asList(item1, item2), project);
+
+        assertEquals(30, model.getAllFeaturePoints());
+    }
+
+    @Test
+    void budget_getLastBudgetEntry_ReturnsMostRecentEntry() {
+
+        EstimatesProject project = new EstimatesProject();
+
+        Map<LocalDate, Integer> costs = new TreeMap<>();
+
+        costs.put(new LocalDate(2023, 1, 1), 100);
+        costs.put(new LocalDate(2023, 1, 2), 200);
+
+        project.setDayCosts(costs);
+
+        EstimatesBurnDownDataModel model = new EstimatesBurnDownDataModel(List.of(), project);
+
+        Pair<Integer, LocalDate> entry = model.getLastBudgedEntry();
+
+        assertEquals(300, entry.first.intValue());
+        assertEquals(new LocalDate(2023, 1, 2), entry.second);
+    }
+
+    @Test
+    void budget_getBudget_ReturnsEstimateProjectBudget() {
+
+        EstimatesProject project = new EstimatesProject();
+        project.setBudget(1234);
+
+        EstimatesBurnDownDataModel model = new EstimatesBurnDownDataModel(List.of(), project);
+
+        assertEquals(1234, model.getBudget());
+    }
 }
